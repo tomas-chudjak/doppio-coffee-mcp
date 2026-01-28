@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail kavy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #faf9f7;
+      padding: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #f5f0eb;
+      border: none;
+      border-radius: 8px;
+      color: #5c4a3a;
+      cursor: pointer;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .back-btn:hover {
+      background: #e8e4df;
+    }
+
+    .detail-header {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .detail-header .badge-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .badge.type {
+      background: #2d1810;
+      color: white;
+    }
+
+    .badge.prep {
+      background: #c7a17a;
+      color: white;
+    }
+
+    .detail-info {
+      flex: 1;
+    }
+
+    .detail-info h1 {
+      font-size: 1.8rem;
+      color: #2d1810;
+      margin-bottom: 8px;
+    }
+
+    .detail-info .origin {
+      font-size: 1.1rem;
+      color: #8b7355;
+      margin-bottom: 4px;
+    }
+
+    .detail-info .region {
+      font-size: 0.95rem;
+      color: #a09080;
+      margin-bottom: 16px;
+    }
+
+    .detail-info .description {
+      color: #5c4a3a;
+      line-height: 1.6;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #e8e4df;
+    }
+
+    .section h2 {
+      font-size: 1rem;
+      color: #2d1810;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .flavor-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .flavor-tag {
+      padding: 8px 16px;
+      background: #f5f0eb;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: #5c4a3a;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spec-item .label {
+      font-size: 0.75rem;
+      color: #8b7355;
+      text-transform: uppercase;
+    }
+
+    .spec-item .value {
+      font-size: 1rem;
+      color: #2d1810;
+      font-weight: 500;
+    }
+
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .meter-row .label {
+      width: 80px;
+      font-size: 0.85rem;
+      color: #5c4a3a;
+    }
+
+    .meter-bar {
+      flex: 1;
+      height: 8px;
+      background: #e8e4df;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #c7a17a, #8b7355);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .meter-row .value {
+      width: 30px;
+      text-align: right;
+      font-size: 0.9rem;
+      color: #2d1810;
+      font-weight: 500;
+    }
+
+    .size-selector {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .size-btn {
+      flex: 1;
+      padding: 16px;
+      border: 2px solid #e8e4df;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .size-btn:hover {
+      border-color: #c7a17a;
+    }
+
+    .size-btn.selected {
+      border-color: #c7a17a;
+      background: #faf5f0;
+    }
+
+    .size-btn.unavailable {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .size-btn .weight {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2d1810;
+      margin-bottom: 4px;
+    }
+
+    .size-btn .size-label {
+      font-size: 0.8rem;
+      color: #8b7355;
+      margin-bottom: 4px;
+    }
+
+    .size-btn .price {
+      font-size: 1rem;
+      color: #c7a17a;
+      font-weight: 600;
+    }
+
+    .quantity-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .quantity-row label {
+      font-size: 0.9rem;
+      color: #5c4a3a;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #e8e4df;
+      border-radius: 8px;
+      background: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background: #f5f0eb;
+    }
+
+    .qty-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .btn-order {
+      width: 100%;
+      padding: 16px;
+      background: #c7a17a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-order:hover {
+      background: #b8956a;
+    }
+
+    .discount-badge {
+      display: inline-block;
+      background: #e74c3c;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    .story-section {
+      font-style: italic;
+      color: #5c4a3a;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="goBack()">
+    <span>&larr;</span> Spat na katalog
+  </button>
+
+  <div id="app"></div>
+
+  <script>
+    let coffeeData = null;
+    let selectedVariant = null;
+    let quantity = 1;
+
+    // Receive props from MCP host
+    if (window.mcpProps) {
+      initDetail(window.mcpProps);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.props) {
+        initDetail(event.data.props);
+      }
+    });
+
+    function initDetail(props) {
+      coffeeData = props.coffee;
+      // Select first available variant
+      selectedVariant = (coffeeData.variants || []).find(v => v.available) || coffeeData.variants[0];
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const coffee = coffeeData;
+      if (!coffee) return;
+
+      const preparation = Array.isArray(coffee.preparation)
+        ? coffee.preparation.join(' / ')
+        : coffee.preparation;
+
+      document.getElementById('app').innerHTML = `
+        <div class="detail-header">
+          <div class="badge-col">
+            <span class="badge type">${coffee.type || 'Arabica'}</span>
+            <span class="badge prep">${preparation || 'Omni'}</span>
+          </div>
+          <div class="detail-info">
+            <h1>${coffee.name}</h1>
+            <p class="origin">${coffee.origin}</p>
+            <p class="region">${coffee.region || ''}</p>
+            ${coffee.description ? `<p class="description">${coffee.description}</p>` : ''}
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Chutove noty</h2>
+          <div class="flavor-tags">
+            ${(coffee.flavor_notes || []).map(f => `<span class="flavor-tag">${f}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Specifikacie</h2>
+          <div class="specs-grid">
+            ${coffee.processing ? `<div class="spec-item"><span class="label">Spracovanie</span><span class="value">${coffee.processing}</span></div>` : ''}
+            ${coffee.altitude ? `<div class="spec-item"><span class="label">Nadmorska vyska</span><span class="value">${coffee.altitude}</span></div>` : ''}
+            ${coffee.variety ? `<div class="spec-item"><span class="label">Odrodda</span><span class="value">${coffee.variety}</span></div>` : ''}
+            ${coffee.farm ? `<div class="spec-item"><span class="label">Farma</span><span class="value">${coffee.farm}</span></div>` : ''}
+            ${coffee.roast_level ? `<div class="spec-item"><span class="label">Prazenie</span><span class="value">${coffee.roast_level}</span></div>` : ''}
+            ${coffee.cupping_score ? `<div class="spec-item"><span class="label">Cupping score</span><span class="value">${coffee.cupping_score}</span></div>` : ''}
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Profil</h2>
+          ${renderMeter('Kyselost', coffee.acidity)}
+          ${renderMeter('Telo', coffee.body)}
+          ${coffee.crema ? renderMeter('Crema', coffee.crema) : ''}
+        </div>
+
+        ${coffee.story ? `
+          <div class="section">
+            <h2>Pribeh</h2>
+            <p class="story-section">${coffee.story}</p>
+          </div>
+        ` : ''}
+
+        <div class="section">
+          <h2>Velkost balenia</h2>
+          <div class="size-selector">
+            ${(coffee.variants || []).map(v => `
+              <button class="size-btn ${v.id === selectedVariant?.id ? 'selected' : ''} ${!v.available ? 'unavailable' : ''}"
+                      onclick="selectVariant('${v.id}')"
+                      ${!v.available ? 'disabled' : ''}>
+                <div class="weight">${v.weight}</div>
+                <div class="size-label">${getSizeLabel(v.size)}</div>
+                <div class="price">${v.price}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="quantity-row">
+            <label>Pocet:</label>
+            <div class="quantity-control">
+              <button class="qty-btn" onclick="changeQty(-1)">-</button>
+              <span class="qty-value">${quantity}</span>
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+
+          <button class="btn-order" onclick="order()">
+            Objednat
+            <span class="discount-badge">-20% MCP</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderMeter(label, value) {
+      if (!value) return '';
+      const percent = (value / 5) * 100;
+      return `
+        <div class="meter-row">
+          <span class="label">${label}</span>
+          <div class="meter-bar">
+            <div class="meter-fill" style="width: ${percent}%"></div>
+          </div>
+          <span class="value">${value}/5</span>
+        </div>
+      `;
+    }
+
+    function getSizeLabel(size) {
+      const labels = {
+        'small': 'Mala',
+        'medium': 'Stredna',
+        'large': 'Velka'
+      };
+      return labels[size] || size;
+    }
+
+    function selectVariant(variantId) {
+      selectedVariant = coffeeData.variants.find(v => v.id === variantId);
+      if (selectedVariant && selectedVariant.available) {
+        renderDetail();
+      }
+    }
+
+    function changeQty(delta) {
+      quantity = Math.max(1, Math.min(10, quantity + delta));
+      renderDetail();
+    }
+
+    function goBack() {
+      if (window.mcp) {
+        window.mcp.callTool('list_coffees', {});
+      } else {
+        window.parent.postMessage({
+          type: 'mcp:tool_call',
+          tool: 'list_coffees',
+          params: {}
+        }, '*');
+      }
+    }
+
+    function order() {
+      if (!selectedVariant) return;
+
+      const orderParams = {
+        items: [{
+          coffee_id: coffeeData.id,
+          size: selectedVariant.size,
+          quantity: quantity
+        }]
+      };
+
+      if (window.mcp) {
+        window.mcp.callTool('create_order', orderParams);
+      } else {
+        window.parent.postMessage({
+          type: 'mcp:tool_call',
+          tool: 'create_order',
+          params: orderParams
+        }, '*');
+      }
+    }
+  </script>
+</body>
+</html>

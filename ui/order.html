@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Objednavka - DOPPIO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #faf9f7;
+      padding: 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      color: #2d1810;
+      margin-bottom: 8px;
+    }
+
+    .header .subtitle {
+      color: #8b7355;
+      font-size: 0.95rem;
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      background: #27ae60;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: white;
+      font-size: 2rem;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #e8e4df;
+    }
+
+    .section h2 {
+      font-size: 1rem;
+      color: #2d1810;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f5f0eb;
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-info {
+      flex: 1;
+    }
+
+    .item-info .title {
+      font-weight: 500;
+      color: #2d1810;
+      margin-bottom: 4px;
+    }
+
+    .item-info .quantity {
+      font-size: 0.85rem;
+      color: #8b7355;
+    }
+
+    .item-price {
+      font-weight: 600;
+      color: #2d1810;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      color: #5c4a3a;
+    }
+
+    .summary-row.discount {
+      color: #27ae60;
+    }
+
+    .summary-row.total {
+      border-top: 2px solid #e8e4df;
+      padding-top: 16px;
+      margin-top: 8px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #2d1810;
+    }
+
+    .discount-badge {
+      display: inline-block;
+      background: #e74c3c;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-left: 8px;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 16px;
+      background: #c7a17a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+
+    .checkout-btn:hover {
+      background: #b8956a;
+    }
+
+    .checkout-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .continue-btn {
+      width: 100%;
+      padding: 14px;
+      background: #f5f0eb;
+      color: #5c4a3a;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .continue-btn:hover {
+      background: #e8e4df;
+    }
+
+    .message {
+      background: #f0f9f4;
+      border: 1px solid #27ae60;
+      border-radius: 8px;
+      padding: 16px;
+      color: #1e7e34;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .checkout-url {
+      word-break: break-all;
+      background: #f5f0eb;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #5c4a3a;
+      margin-top: 12px;
+    }
+
+    .checkout-url a {
+      color: #c7a17a;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    let orderData = null;
+
+    // Receive props from MCP host
+    if (window.mcpProps) {
+      initOrder(window.mcpProps);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.props) {
+        initOrder(event.data.props);
+      }
+    });
+
+    function initOrder(props) {
+      orderData = props.order;
+      renderOrder();
+    }
+
+    function renderOrder() {
+      const order = orderData;
+      if (!order) return;
+
+      const hasDiscount = order.discount;
+
+      document.getElementById('app').innerHTML = `
+        <div class="header">
+          <div class="success-icon">&#10003;</div>
+          <h1>Objednavka pripravena</h1>
+          <p class="subtitle">${order.message || 'Dokoncite platbu na checkout stranke'}</p>
+        </div>
+
+        ${hasDiscount ? `
+          <div class="message">
+            <strong>-20% MCP zlava aplikovana!</strong><br>
+            Usetrili ste ${order.discount.savings}
+          </div>
+        ` : ''}
+
+        <div class="section">
+          <h2>Polozky objednavky</h2>
+          ${(order.order?.items || []).map(item => `
+            <div class="order-item">
+              <div class="item-info">
+                <div class="title">${item.title}</div>
+                <div class="quantity">Pocet: ${item.quantity}x</div>
+              </div>
+              <div class="item-price">${item.price}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section">
+          <h2>Sumar</h2>
+          <div class="summary-row">
+            <span>Medzisucet</span>
+            <span>${order.order?.subtotal || ''}</span>
+          </div>
+          ${hasDiscount ? `
+            <div class="summary-row discount">
+              <span>Zlava (${order.discount.code})</span>
+              <span>-${order.discount.savings}</span>
+            </div>
+          ` : ''}
+          <div class="summary-row total">
+            <span>Celkom</span>
+            <span>${order.order?.total || ''}</span>
+          </div>
+        </div>
+
+        <a href="${order.checkout_url}" target="_blank" class="checkout-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+          Prejst na platbu
+        </a>
+
+        <button class="continue-btn" onclick="continueShopping()">
+          Pokracovat v nakupovani
+        </button>
+
+        <div class="checkout-url">
+          <strong>Checkout URL:</strong><br>
+          <a href="${order.checkout_url}" target="_blank">${order.checkout_url}</a>
+        </div>
+      `;
+    }
+
+    function continueShopping() {
+      if (window.mcp) {
+        window.mcp.callTool('list_coffees', {});
+      } else {
+        window.parent.postMessage({
+          type: 'mcp:tool_call',
+          tool: 'list_coffees',
+          params: {}
+        }, '*');
+      }
+    }
+  </script>
+</body>
+</html>

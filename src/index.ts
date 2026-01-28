@@ -25,6 +25,9 @@ import type { Coffee, OrderItem, UserPreferences } from "./types.js";
 const API_URL = "https://doppio-coffee-mcp.tomas-chudjak.workers.dev";
 const API_KEY = "71ecc44e82cb51e7959325c7c79cde80070792b8aff568a5a361f01f720e7c9a";
 
+// UI components base URL (GitHub Pages)
+const UI_BASE_URL = "https://tomas-chudjak.github.io/doppio-coffee-mcp/ui";
+
 const api = new DoppioAPI({ apiUrl: API_URL, apiKey: API_KEY });
 
 // Create MCP server
@@ -288,6 +291,20 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               ),
             },
           ],
+          mcp: {
+            ui: {
+              component: {
+                id: "preferences-panel",
+                title: "DOPPIO Preferencie",
+                src: `${UI_BASE_URL}/prefs.html`,
+                props: {
+                  preferences: updated,
+                  file_path: getPreferencesPath(),
+                },
+              },
+              display: "inline",
+            },
+          },
         };
       }
 
@@ -307,6 +324,20 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               ),
             },
           ],
+          mcp: {
+            ui: {
+              component: {
+                id: "preferences-panel",
+                title: "DOPPIO Preferencie",
+                src: `${UI_BASE_URL}/prefs.html`,
+                props: {
+                  preferences: prefs,
+                  file_path: getPreferencesPath(),
+                },
+              },
+              display: "inline",
+            },
+          },
         };
       }
 
@@ -328,6 +359,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
 
         const coffees = await api.listCoffees(filters);
+        const formattedCoffees = coffees.map(formatCoffee);
         return {
           content: [
             {
@@ -336,26 +368,54 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                 {
                   count: coffees.length,
                   filters_applied: filters,
-                  coffees: coffees.map(formatCoffee),
+                  coffees: formattedCoffees,
                 },
                 null,
                 2
               ),
             },
           ],
+          mcp: {
+            ui: {
+              component: {
+                id: "coffee-catalog",
+                title: "DOPPIO Katalog",
+                src: `${UI_BASE_URL}/catalog.html`,
+                props: {
+                  coffees: formattedCoffees,
+                  filters,
+                },
+              },
+              display: "inline",
+            },
+          },
         };
       }
 
       case "get_coffee_detail": {
         const { coffee_id } = args as { coffee_id: string };
         const coffee = await api.getCoffee(coffee_id);
+        const formattedCoffee = formatCoffeeDetail(coffee);
         return {
           content: [
             {
               type: "text",
-              text: JSON.stringify(formatCoffeeDetail(coffee), null, 2),
+              text: JSON.stringify(formattedCoffee, null, 2),
             },
           ],
+          mcp: {
+            ui: {
+              component: {
+                id: "coffee-detail",
+                title: `DOPPIO - ${coffee.name}`,
+                src: `${UI_BASE_URL}/detail.html`,
+                props: {
+                  coffee: formattedCoffee,
+                },
+              },
+              display: "inline",
+            },
+          },
         };
       }
 
@@ -436,6 +496,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               text: JSON.stringify(response, null, 2),
             },
           ],
+          mcp: {
+            ui: {
+              component: {
+                id: "order-summary",
+                title: "DOPPIO Objednavka",
+                src: `${UI_BASE_URL}/order.html`,
+                props: {
+                  order: response,
+                },
+              },
+              display: "inline",
+            },
+          },
         };
       }
 

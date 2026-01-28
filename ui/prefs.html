@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preferencie - DOPPIO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #faf9f7;
+      padding: 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      color: #2d1810;
+      margin-bottom: 8px;
+    }
+
+    .header .subtitle {
+      color: #8b7355;
+      font-size: 0.95rem;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #e8e4df;
+    }
+
+    .section h2 {
+      font-size: 1rem;
+      color: #2d1810;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: #5c4a3a;
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e8e4df;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #c7a17a;
+    }
+
+    .method-selector {
+      display: flex;
+      gap: 12px;
+    }
+
+    .method-btn {
+      flex: 1;
+      padding: 16px;
+      border: 2px solid #e8e4df;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .method-btn:hover {
+      border-color: #c7a17a;
+    }
+
+    .method-btn.selected {
+      border-color: #c7a17a;
+      background: #faf5f0;
+    }
+
+    .method-btn .icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .method-btn .label {
+      font-size: 0.9rem;
+      color: #2d1810;
+      font-weight: 500;
+    }
+
+    .method-btn .desc {
+      font-size: 0.75rem;
+      color: #8b7355;
+      margin-top: 4px;
+    }
+
+    .size-selector {
+      display: flex;
+      gap: 12px;
+    }
+
+    .size-btn {
+      flex: 1;
+      padding: 14px;
+      border: 2px solid #e8e4df;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .size-btn:hover {
+      border-color: #c7a17a;
+    }
+
+    .size-btn.selected {
+      border-color: #c7a17a;
+      background: #faf5f0;
+    }
+
+    .size-btn .weight {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d1810;
+    }
+
+    .size-btn .name {
+      font-size: 0.8rem;
+      color: #8b7355;
+    }
+
+    .type-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .type-btn {
+      padding: 14px;
+      border: 2px solid #e8e4df;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+      color: #2d1810;
+    }
+
+    .type-btn:hover {
+      border-color: #c7a17a;
+    }
+
+    .type-btn.selected {
+      border-color: #c7a17a;
+      background: #faf5f0;
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 16px;
+      background: #c7a17a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-save:hover {
+      background: #b8956a;
+    }
+
+    .btn-save:disabled {
+      background: #d4c4b0;
+      cursor: not-allowed;
+    }
+
+    .saved-message {
+      background: #f0f9f4;
+      border: 1px solid #27ae60;
+      border-radius: 8px;
+      padding: 12px;
+      color: #1e7e34;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .saved-message.show {
+      display: block;
+    }
+
+    .file-path {
+      font-size: 0.8rem;
+      color: #8b7355;
+      text-align: center;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Moje preferencie</h1>
+    <p class="subtitle">Nastavte si predvolene moznosti pre objednavky</p>
+  </div>
+
+  <div id="saved-message" class="saved-message">
+    Preferencie boli ulozene!
+  </div>
+
+  <div id="app"></div>
+
+  <script>
+    let prefsData = {
+      preparation: null,
+      coffee_type: null,
+      default_size: null,
+      email: '',
+      shipping_address: {
+        name: '',
+        street: '',
+        city: '',
+        zip: ''
+      }
+    };
+    let filePath = '';
+
+    // Receive props from MCP host
+    if (window.mcpProps) {
+      initPrefs(window.mcpProps);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.props) {
+        initPrefs(event.data.props);
+      }
+    });
+
+    function initPrefs(props) {
+      if (props.preferences) {
+        prefsData = { ...prefsData, ...props.preferences };
+      }
+      filePath = props.file_path || '';
+      renderPrefs();
+    }
+
+    function renderPrefs() {
+      const address = prefsData.shipping_address || {};
+
+      document.getElementById('app').innerHTML = `
+        <div class="section">
+          <h2>Sposob pripravy</h2>
+          <div class="method-selector">
+            <button class="method-btn ${prefsData.preparation === 'filter' ? 'selected' : ''}"
+                    onclick="selectMethod('filter')">
+              <div class="icon">&#9749;</div>
+              <div class="label">Filter</div>
+              <div class="desc">V60, Chemex, Aeropress</div>
+            </button>
+            <button class="method-btn ${prefsData.preparation === 'espresso' ? 'selected' : ''}"
+                    onclick="selectMethod('espresso')">
+              <div class="icon">&#9752;</div>
+              <div class="label">Espresso</div>
+              <div class="desc">Pakovy kavovar</div>
+            </button>
+            <button class="method-btn ${prefsData.preparation === 'omni' ? 'selected' : ''}"
+                    onclick="selectMethod('omni')">
+              <div class="icon">&#10003;</div>
+              <div class="label">Omni</div>
+              <div class="desc">Univerzalne</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Typ kavy</h2>
+          <div class="type-selector">
+            <button class="type-btn ${prefsData.coffee_type === 'arabica' ? 'selected' : ''}"
+                    onclick="selectType('arabica')">Arabica</button>
+            <button class="type-btn ${prefsData.coffee_type === 'robusta' ? 'selected' : ''}"
+                    onclick="selectType('robusta')">Robusta</button>
+            <button class="type-btn ${prefsData.coffee_type === 'blend' ? 'selected' : ''}"
+                    onclick="selectType('blend')">Blend</button>
+            <button class="type-btn ${prefsData.coffee_type === 'decaf' ? 'selected' : ''}"
+                    onclick="selectType('decaf')">Decaf</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Predvolena velkost</h2>
+          <div class="size-selector">
+            <button class="size-btn ${prefsData.default_size === 'small' ? 'selected' : ''}"
+                    onclick="selectSize('small')">
+              <div class="weight">220g</div>
+              <div class="name">Mala</div>
+            </button>
+            <button class="size-btn ${prefsData.default_size === 'medium' ? 'selected' : ''}"
+                    onclick="selectSize('medium')">
+              <div class="weight">500g</div>
+              <div class="name">Stredna</div>
+            </button>
+            <button class="size-btn ${prefsData.default_size === 'large' ? 'selected' : ''}"
+                    onclick="selectSize('large')">
+              <div class="weight">1kg</div>
+              <div class="name">Velka</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Kontaktne udaje</h2>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" value="${prefsData.email || ''}"
+                   onchange="updateEmail(this.value)" placeholder="vas@email.sk">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Dodacia adresa</h2>
+          <div class="form-group">
+            <label for="name">Meno a priezvisko</label>
+            <input type="text" id="name" value="${address.name || ''}"
+                   onchange="updateAddress('name', this.value)" placeholder="Jan Novak">
+          </div>
+          <div class="form-group">
+            <label for="street">Ulica a cislo</label>
+            <input type="text" id="street" value="${address.street || ''}"
+                   onchange="updateAddress('street', this.value)" placeholder="Hlavna 123">
+          </div>
+          <div class="form-group">
+            <label for="city">Mesto</label>
+            <input type="text" id="city" value="${address.city || ''}"
+                   onchange="updateAddress('city', this.value)" placeholder="Bratislava">
+          </div>
+          <div class="form-group">
+            <label for="zip">PSC</label>
+            <input type="text" id="zip" value="${address.zip || ''}"
+                   onchange="updateAddress('zip', this.value)" placeholder="81101">
+          </div>
+        </div>
+
+        <button class="btn-save" onclick="savePrefs()">
+          Ulozit preferencie
+        </button>
+
+        ${filePath ? `<p class="file-path">Ulozene v: ${filePath}</p>` : ''}
+      `;
+    }
+
+    function selectMethod(method) {
+      prefsData.preparation = method;
+      renderPrefs();
+    }
+
+    function selectType(type) {
+      prefsData.coffee_type = type;
+      renderPrefs();
+    }
+
+    function selectSize(size) {
+      prefsData.default_size = size;
+      renderPrefs();
+    }
+
+    function updateEmail(email) {
+      prefsData.email = email;
+    }
+
+    function updateAddress(field, value) {
+      if (!prefsData.shipping_address) {
+        prefsData.shipping_address = {};
+      }
+      prefsData.shipping_address[field] = value;
+    }
+
+    function savePrefs() {
+      const params = {};
+
+      if (prefsData.preparation) params.preparation = prefsData.preparation;
+      if (prefsData.coffee_type) params.coffee_type = prefsData.coffee_type;
+      if (prefsData.default_size) params.default_size = prefsData.default_size;
+      if (prefsData.email) params.email = prefsData.email;
+
+      const addr = prefsData.shipping_address;
+      if (addr && (addr.name || addr.street || addr.city || addr.zip)) {
+        params.shipping_address = addr;
+      }
+
+      if (window.mcp) {
+        window.mcp.callTool('set_preferences', params);
+      } else {
+        window.parent.postMessage({
+          type: 'mcp:tool_call',
+          tool: 'set_preferences',
+          params: params
+        }, '*');
+      }
+
+      // Show saved message
+      const msg = document.getElementById('saved-message');
+      msg.classList.add('show');
+      setTimeout(() => msg.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>

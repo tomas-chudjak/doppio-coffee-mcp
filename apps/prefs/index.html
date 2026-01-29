@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preferencie - DOPPIO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #faf9f7;
+      padding: 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      color: #2d1810;
+      margin-bottom: 8px;
+    }
+
+    .header .subtitle {
+      color: #8b7355;
+      font-size: 0.95rem;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #e8e4df;
+    }
+
+    .section h2 {
+      font-size: 1rem;
+      color: #2d1810;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: #5c4a3a;
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e8e4df;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #c7a17a;
+    }
+
+    .method-selector {
+      display: flex;
+      gap: 12px;
+    }
+
+    .method-btn {
+      flex: 1;
+      padding: 16px;
+      border: 2px solid #e8e4df;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .method-btn:hover {
+      border-color: #c7a17a;
+    }
+
+    .method-btn.selected {
+      border-color: #c7a17a;
+      background: #faf5f0;
+    }
+
+    .method-btn .icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .method-btn .label {
+      font-size: 0.9rem;
+      color: #2d1810;
+      font-weight: 500;
+    }
+
+    .method-btn .desc {
+      font-size: 0.75rem;
+      color: #8b7355;
+      margin-top: 4px;
+    }
+
+    .size-selector {
+      display: flex;
+      gap: 12px;
+    }
+
+    .size-btn {
+      flex: 1;
+      padding: 14px;
+      border: 2px solid #e8e4df;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .size-btn:hover {
+      border-color: #c7a17a;
+    }
+
+    .size-btn.selected {
+      border-color: #c7a17a;
+      background: #faf5f0;
+    }
+
+    .size-btn .weight {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d1810;
+    }
+
+    .size-btn .name {
+      font-size: 0.8rem;
+      color: #8b7355;
+    }
+
+    .type-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .type-btn {
+      padding: 14px;
+      border: 2px solid #e8e4df;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+      color: #2d1810;
+    }
+
+    .type-btn:hover {
+      border-color: #c7a17a;
+    }
+
+    .type-btn.selected {
+      border-color: #c7a17a;
+      background: #faf5f0;
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 16px;
+      background: #c7a17a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-save:hover {
+      background: #b8956a;
+    }
+
+    .btn-save:disabled {
+      background: #d4c4b0;
+      cursor: not-allowed;
+    }
+
+    .saved-message {
+      background: #f0f9f4;
+      border: 1px solid #27ae60;
+      border-radius: 8px;
+      padding: 12px;
+      color: #1e7e34;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .saved-message.show {
+      display: block;
+    }
+
+    .file-path {
+      font-size: 0.8rem;
+      color: #8b7355;
+      text-align: center;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Moje preferencie</h1>
+    <p class="subtitle">Nastavte si predvolene moznosti pre objednavky</p>
+  </div>
+
+  <div id="saved-message" class="saved-message">
+    Preferencie boli ulozene!
+  </div>
+
+  <div id="app"></div>
+
+  <script type="module" src="./app.ts"></script>
+</body>
+</html>

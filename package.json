@@ -1,26 +1,37 @@
 {
   "name": "doppio-coffee-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MCP server for ordering Doppio coffee",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist/server.js",
   "bin": {
-    "doppio-coffee-mcp": "./dist/index.js"
+    "doppio-coffee-mcp": "./dist/server.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build:app:catalog": "APP_NAME=catalog vite build && mv dist/apps/index.html dist/apps/catalog.html",
+    "build:app:detail": "APP_NAME=detail vite build && mv dist/apps/index.html dist/apps/detail.html",
+    "build:app:prefs": "APP_NAME=prefs vite build && mv dist/apps/index.html dist/apps/prefs.html",
+    "build:app:order": "APP_NAME=order vite build && mv dist/apps/index.html dist/apps/order.html",
+    "build:apps": "npm run build:app:catalog && npm run build:app:detail && npm run build:app:prefs && npm run build:app:order",
+    "build:server": "tsc",
+    "build": "npm run build:apps && npm run build:server",
     "dev": "tsc --watch",
-    "start": "node dist/index.js",
-    "bundle": "esbuild src/index.ts --bundle --platform=node --format=esm --minify --outfile=dist/doppio-coffee-mcp.mjs --banner:js='#!/usr/bin/env node'",
+    "start": "node dist/server.js",
+    "bundle": "esbuild src/server.ts --bundle --platform=node --format=esm --minify --outfile=dist/doppio-coffee-mcp.mjs",
     "prepare": "npm run build"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.1",
     "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
     "@types/node": "^20.10.0",
     "esbuild": "^0.27.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vite": "^7.3.1",
+    "vite-plugin-singlefile": "^2.3.0"
   },
   "files": [
     "dist"

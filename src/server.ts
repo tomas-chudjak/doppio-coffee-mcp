@@ -4,6 +4,7 @@
  *
  * A Model Context Protocol server for ordering coffee from Doppio.
  * Communicates with the secure backend API for Shopify operations.
+ * Uses ext-apps for UI components.
  */
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -11,7 +12,13 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+import { readFile } from "fs/promises";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 
 import { DoppioAPI } from "./api.js";
 import {
@@ -21,12 +28,18 @@ import {
 } from "./preferences.js";
 import type { Coffee, OrderItem, UserPreferences } from "./types.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
 // Hardcoded configuration for public MCP server
 const API_URL = "https://doppio-coffee-mcp.tomas-chudjak.workers.dev";
 const API_KEY = "71ecc44e82cb51e7959325c7c79cde80070792b8aff568a5a361f01f720e7c9a";
 
-// UI components base URL (GitHub Pages)
-const UI_BASE_URL = "https://tomas-chudjak.github.io/doppio-coffee-mcp/ui";
+// UI resource URIs
+const CATALOG_URI = "ui://doppio-coffee/catalog.html";
+const DETAIL_URI = "ui://doppio-coffee/detail.html";
+const PREFS_URI = "ui://doppio-coffee/prefs.html";
+const ORDER_URI = "ui://doppio-coffee/order.html";
 
 const api = new DoppioAPI({ apiUrl: API_URL, apiKey: API_KEY });
 
@@ -50,9 +63,113 @@ DOPPIO Coffee - www.kavadoppio.sk`,
   {
     capabilities: {
       tools: {},
+      resources: {},
     },
   }
 );
+
+// Format coffee for list display
+function formatCoffee(coffee: Coffee) {
+  const prices = coffee.variants
+    .filter((v) => v.available)
+    .map((v) => `${v.weight}g: ${v.price}${v.currency}`)
+    .join(", ");
+
+  return {
+    id: coffee.id,
+    name: coffee.name,
+    type: coffee.coffee_type,
+    preparation: coffee.preparation.join("/"),
+    origin: coffee.origin,
+    region: coffee.region,
+    roast_level: coffee.roast_level,
+    flavor_notes: coffee.flavor_notes,
+    prices,
+  };
+}
+
+// Format coffee for detail display
+function formatCoffeeDetail(coffee: Coffee) {
+  return {
+    id: coffee.id,
+    name: coffee.name,
+    description: coffee.description,
+    type: coffee.coffee_type,
+    preparation: coffee.preparation,
+    origin: coffee.origin,
+    region: coffee.region,
+    altitude: coffee.altitude,
+    processing: coffee.processing,
+    flavor_notes: coffee.flavor_notes,
+    roast_level: coffee.roast_level,
+    farm: coffee.farm,
+    variety: coffee.variety,
+    harvest_period: coffee.harvest_period,
+    cupping_score: coffee.cupping_score,
+    acidity: coffee.acidity,
+    body: coffee.body,
+    crema: coffee.crema,
+    story: coffee.story,
+    variants: coffee.variants.map((v) => ({
+      id: v.id,
+      size: v.size,
+      weight: `${v.weight}g`,
+      price: `${v.price} ${v.currency}`,
+      available: v.available,
+    })),
+  };
+}
+
+// Helper to load HTML file
+async function loadAppHtml(filename: string): Promise<string> {
+  const filePath = join(__dirname, "apps", filename);
+  return readFile(filePath, "utf-8");
+}
+
+// ═══════════════════════════════════════════════════════
+// RESOURCES HANDLERS
+// ═══════════════════════════════════════════════════════
+
+const resources = [
+  { name: "Catalog UI", uri: CATALOG_URI, file: "catalog.html" },
+  { name: "Detail UI", uri: DETAIL_URI, file: "detail.html" },
+  { name: "Preferences UI", uri: PREFS_URI, file: "prefs.html" },
+  { name: "Order UI", uri: ORDER_URI, file: "order.html" },
+];
+
+server.setRequestHandler(ListResourcesRequestSchema, async () => {
+  return {
+    resources: resources.map((r) => ({
+      uri: r.uri,
+      name: r.name,
+      mimeType: RESOURCE_MIME_TYPE,
+    })),
+  };
+});
+
+server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  const { uri } = request.params;
+  const resource = resources.find((r) => r.uri === uri);
+
+  if (!resource) {
+    throw new Error(`Resource not found: ${uri}`);
+  }
+
+  const html = await loadAppHtml(resource.file);
+  return {
+    contents: [
+      {
+        uri: resource.uri,
+        mimeType: RESOURCE_MIME_TYPE,
+        text: html,
+      },
+    ],
+  };
+});
+
+// ═══════════════════════════════════════════════════════
+// TOOLS HANDLERS
+// ═══════════════════════════════════════════════════════
 
 // Define available tools
 server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -103,6 +220,7 @@ Examples: "I use a filter", "I prefer arabica", "Always order 1kg bags"`,
             },
           },
         },
+        _meta: { ui: { resourceUri: PREFS_URI } },
       },
       {
         name: "get_preferences",
@@ -114,6 +232,7 @@ Examples: "I use a filter", "I prefer arabica", "Always order 1kg bags"`,
           type: "object",
           properties: {},
         },
+        _meta: { ui: { resourceUri: PREFS_URI } },
       },
 
       // ═══════════════════════════════════════════════════════
@@ -193,6 +312,7 @@ If no filters provided, applies user's saved preferences automatically.`,
             },
           },
         },
+        _meta: { ui: { resourceUri: CATALOG_URI } },
       },
       {
         name: "get_coffee_detail",
@@ -211,6 +331,7 @@ Use when user wants to know more about a particular coffee:
           },
           required: ["coffee_id"],
         },
+        _meta: { ui: { resourceUri: DETAIL_URI } },
       },
 
       // ═══════════════════════════════════════════════════════
@@ -259,6 +380,7 @@ Examples: "order 2x Ethiopia", "buy one of each", "I'll take the Brazil"`,
           },
           required: ["items"],
         },
+        _meta: { ui: { resourceUri: ORDER_URI } },
       },
     ],
   };
@@ -280,31 +402,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: JSON.stringify(
-                {
-                  success: true,
-                  preferences: updated,
-                  saved_to: getPreferencesPath(),
-                },
-                null,
-                2
-              ),
+              text: JSON.stringify({
+                success: true,
+                preferences: updated,
+                file_path: getPreferencesPath(),
+              }),
             },
           ],
-          mcp: {
-            ui: {
-              component: {
-                id: "preferences-panel",
-                title: "DOPPIO Preferencie",
-                src: `${UI_BASE_URL}/prefs.html`,
-                props: {
-                  preferences: updated,
-                  file_path: getPreferencesPath(),
-                },
-              },
-              display: "inline",
-            },
-          },
         };
       }
 
@@ -314,30 +418,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: JSON.stringify(
-                {
-                  preferences: prefs,
-                  file_path: getPreferencesPath(),
-                },
-                null,
-                2
-              ),
+              text: JSON.stringify({
+                preferences: prefs,
+                file_path: getPreferencesPath(),
+              }),
             },
           ],
-          mcp: {
-            ui: {
-              component: {
-                id: "preferences-panel",
-                title: "DOPPIO Preferencie",
-                src: `${UI_BASE_URL}/prefs.html`,
-                props: {
-                  preferences: prefs,
-                  file_path: getPreferencesPath(),
-                },
-              },
-              display: "inline",
-            },
-          },
         };
       }
 
@@ -364,31 +450,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: JSON.stringify(
-                {
-                  count: coffees.length,
-                  filters_applied: filters,
-                  coffees: formattedCoffees,
-                },
-                null,
-                2
-              ),
+              text: JSON.stringify({
+                coffees: formattedCoffees,
+                filters,
+              }),
             },
           ],
-          mcp: {
-            ui: {
-              component: {
-                id: "coffee-catalog",
-                title: "DOPPIO Katalog",
-                src: `${UI_BASE_URL}/catalog.html`,
-                props: {
-                  coffees: formattedCoffees,
-                  filters,
-                },
-              },
-              display: "inline",
-            },
-          },
         };
       }
 
@@ -400,22 +467,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: JSON.stringify(formattedCoffee, null, 2),
+              text: JSON.stringify(formattedCoffee),
             },
           ],
-          mcp: {
-            ui: {
-              component: {
-                id: "coffee-detail",
-                title: `DOPPIO - ${coffee.name}`,
-                src: `${UI_BASE_URL}/detail.html`,
-                props: {
-                  coffee: formattedCoffee,
-                },
-              },
-              display: "inline",
-            },
-          },
         };
       }
 
@@ -440,22 +494,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           const preferredSize = item.size || prefs.default_size || "small";
 
           // Find matching variant
-          const variant = coffee.variants.find(
-            (v) => v.size === preferredSize && v.available
-          ) || coffee.variants.find((v) => v.available);
+          const variant =
+            coffee.variants.find(
+              (v) => v.size === preferredSize && v.available
+            ) || coffee.variants.find((v) => v.available);
 
           if (!variant) {
             return {
               content: [
                 {
                   type: "text",
-                  text: JSON.stringify(
-                    {
-                      error: `No available variant for ${coffee.name}`,
-                    },
-                    null,
-                    2
-                  ),
+                  text: JSON.stringify({
+                    error: `No available variant for ${coffee.name}`,
+                  }),
                 },
               ],
             };
@@ -493,22 +544,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: JSON.stringify(response),
             },
           ],
-          mcp: {
-            ui: {
-              component: {
-                id: "order-summary",
-                title: "DOPPIO Objednavka",
-                src: `${UI_BASE_URL}/order.html`,
-                props: {
-                  order: response,
-                },
-              },
-              display: "inline",
-            },
-          },
         };
       }
 
@@ -535,58 +573,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     };
   }
 });
-
-// Format coffee for list display
-function formatCoffee(coffee: Coffee) {
-  const prices = coffee.variants
-    .filter((v) => v.available)
-    .map((v) => `${v.weight}g: ${v.price}${v.currency}`)
-    .join(", ");
-
-  return {
-    id: coffee.id,
-    name: coffee.name,
-    type: coffee.coffee_type,
-    preparation: coffee.preparation.join("/"),
-    origin: coffee.origin,
-    region: coffee.region,
-    roast_level: coffee.roast_level,
-    flavor_notes: coffee.flavor_notes,
-    prices,
-  };
-}
-
-// Format coffee for detail display
-function formatCoffeeDetail(coffee: Coffee) {
-  return {
-    id: coffee.id,
-    name: coffee.name,
-    description: coffee.description,
-    type: coffee.coffee_type,
-    preparation: coffee.preparation,
-    origin: coffee.origin,
-    region: coffee.region,
-    altitude: coffee.altitude,
-    processing: coffee.processing,
-    flavor_notes: coffee.flavor_notes,
-    roast_level: coffee.roast_level,
-    farm: coffee.farm,
-    variety: coffee.variety,
-    harvest_period: coffee.harvest_period,
-    cupping_score: coffee.cupping_score,
-    acidity: coffee.acidity,
-    body: coffee.body,
-    crema: coffee.crema,
-    story: coffee.story,
-    variants: coffee.variants.map((v) => ({
-      id: v.id,
-      size: v.size,
-      weight: `${v.weight}g`,
-      price: `${v.price} ${v.currency}`,
-      available: v.available,
-    })),
-  };
-}
 
 // Start the server
 async function main() {

@@ -51,6 +51,8 @@ export interface Coffee {
   story: string | null;
   price_min: number | null;
   variants: CoffeeVariant[];
+  image_url?: string | null;
+  product_url?: string | null;
 }
 
 export interface OrderItem {
@@ -77,6 +79,7 @@ export interface CheckoutResponse {
   } | null;
   items: {
     title: string;
+    variant?: string;
     quantity: number;
     price: number;
   }[];

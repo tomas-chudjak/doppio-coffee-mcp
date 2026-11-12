@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOPPIO</title>
+  <!-- Gilroy (generuje scripts/build-fonts.py, necommituje sa). Bez neho platí Arial. -->
+  <link rel="stylesheet" href="./fonts.generated.css">
+  <link rel="stylesheet" href="./shop.css">
+</head>
+<body>
+  <main id="app" class="dp" aria-live="polite">
+    <!-- Statický obsah do spustenia skriptu: hostiteľ ukáže aspoň načítavanie. -->
+    <div class="dp-skeleton-head"></div>
+    <div class="dp-grid">
+      <div class="dp-skeleton-card"></div>
+      <div class="dp-skeleton-card"></div>
+    </div>
+  </main>
+  <script type="module" src="./app.ts"></script>
+</body>
+</html>

@@ -8,11 +8,10 @@
     "doppio-coffee-mcp": "./dist/server.js"
   },
   "scripts": {
-    "build:app:catalog": "APP_NAME=catalog vite build && mv dist/apps/index.html dist/apps/catalog.html",
-    "build:app:detail": "APP_NAME=detail vite build && mv dist/apps/index.html dist/apps/detail.html",
+    "build:fonts": "python3 scripts/build-fonts.py apps/shop/fonts.generated.css",
+    "build:app:shop": "APP_NAME=shop vite build && mv dist/apps/index.html dist/apps/shop.html",
     "build:app:prefs": "APP_NAME=prefs vite build && mv dist/apps/index.html dist/apps/prefs.html",
-    "build:app:order": "APP_NAME=order vite build && mv dist/apps/index.html dist/apps/order.html",
-    "build:apps": "npm run build:app:catalog && npm run build:app:detail && npm run build:app:prefs && npm run build:app:order",
+    "build:apps": "npm run build:fonts && npm run build:app:shop && npm run build:app:prefs",
     "build:server": "tsc",
     "build": "npm run build:apps && npm run build:server",
     "dev": "tsc --watch",
@@ -21,8 +20,10 @@
     "prepare": "npm run build"
   },
   "dependencies": {
-    "@modelcontextprotocol/ext-apps": "^1.0.1",
-    "@modelcontextprotocol/sdk": "^1.0.0"
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/ext-apps": "^2.1.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

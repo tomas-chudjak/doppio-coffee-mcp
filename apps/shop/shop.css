@@ -1,0 +1,451 @@
+/* DOPPIO predajný widget. Tokeny podľa DOPPIO Design System (handoff, kap. 5). */
+:root {
+  --ink: #323232;
+  --muted: #616161;
+  --white: #ffffff;
+  --honey: #ffd400;
+  --cream: #fffaeb;
+  --green: #2cb88a;
+  --green-hover: #259b74;
+  --disabled: #e0e0e0;
+  --skeleton: #ece6d6;
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --font: "Gilroy", Arial, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+/* Widget má vlastné svetlé pozadie aj v tmavom režime chatu. */
+html, body { margin: 0; background: var(--cream); }
+
+.dp {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--cream);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.dp h2, .dp h3, .dp p { margin: 0; }
+
+.dp :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Tlačidlá a odkazy ---------- */
+
+.dp-btn {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.dp-cta {
+  min-height: 48px;
+  padding: 0 20px;
+  background: var(--green);
+  border: none;
+  font-size: 15px;
+}
+.dp-cta:hover:not(:disabled) { background: var(--green-hover); }
+.dp-cta:disabled { background: var(--disabled); cursor: not-allowed; }
+.dp-cta--wide { width: 100%; }
+.dp-cta--tall { min-height: 52px; font-size: 16px; }
+
+.dp-secondary {
+  min-height: 48px;
+  padding: 0 20px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  font-size: 15px;
+}
+.dp-secondary:hover { background: var(--cream); }
+
+.dp-link {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 10px 4px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.dp-link:hover { color: var(--green-hover); }
+
+.dp-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dp-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp-chip {
+  background: var(--cream);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* ---------- Hlavička ponuky ---------- */
+
+.dp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--honey);
+  border: 2px solid var(--ink);
+  border-bottom-width: 6px;
+  border-radius: var(--radius-card);
+  padding: 10px 20px;
+}
+.dp-logo { display: block; height: 56px; width: auto; }
+.dp-logo svg { display: block; height: 100%; width: auto; }
+.dp-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+.dp-head-text .dp-eyebrow { color: var(--ink); letter-spacing: 0.2em; }
+.dp-head-summary { font-size: 15px; font-weight: 600; }
+
+/* ---------- Mriežka a karta ---------- */
+
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dp-card {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-bottom-width: 6px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+}
+.dp-grid .dp-card:hover { transform: scale(1.03); }
+
+.dp-media {
+  position: relative;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.dp-media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.dp-media-fallback {
+  display: none;
+  padding: 0 16px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-align: center;
+}
+.dp-media--fallback img { display: none; }
+.dp-media--fallback .dp-media-fallback { display: block; }
+
+.dp-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.dp-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+}
+.dp-titles { display: flex; flex-direction: column; gap: 4px; }
+.dp-name { font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.dp-origin { font-size: 14px; font-weight: 500; }
+
+.dp-sizes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.dp-size {
+  min-height: 44px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  font-size: 14px;
+  line-height: 1.3;
+  padding: 4px;
+}
+.dp-size small { display: block; font-size: 12px; font-weight: 600; }
+.dp-size[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.dp-size:disabled { opacity: 0.45; text-decoration: line-through; cursor: not-allowed; }
+.dp-sizes--detail { gap: 8px; }
+.dp-sizes--detail .dp-size { min-height: 56px; }
+
+.dp-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dp-price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.dp-perkg { font-size: 12px; font-weight: 600; color: var(--muted); text-align: right; }
+
+.dp-spacer { flex-grow: 1; }
+
+.dp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dp-footer--center { justify-content: center; }
+
+.dp-state {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-bottom-width: 6px;
+  border-radius: var(--radius-card);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.dp-state p { font-size: 16px; font-weight: 600; }
+
+/* ---------- Načítavanie ---------- */
+
+.dp-skeleton-head,
+.dp-skeleton-card {
+  background: var(--skeleton);
+  border-radius: var(--radius-card);
+}
+.dp-skeleton-head { height: 82px; }
+.dp-skeleton-card { height: 420px; }
+
+/* ---------- Detail ---------- */
+
+.dp-back { align-self: flex-start; padding-left: 0; }
+
+.dp-section { border-top: 2px solid var(--ink); padding: 20px 24px; }
+
+.dp-detail-top {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+.dp-detail-top .dp-media { height: auto; min-height: 260px; padding: 24px; }
+.dp-detail-info { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.dp-detail-name { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.dp-desc { font-size: 15px; line-height: 1.55; }
+
+.dp-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.dp-spec { display: flex; flex-direction: column; gap: 2px; }
+.dp-spec-value { font-size: 14px; font-weight: 600; }
+
+.dp-profile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.dp-meter { display: flex; flex-direction: column; gap: 8px; }
+.dp-meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dp-meter-value { font-size: 13px; font-weight: 700; }
+.dp-segments { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.dp-segment { height: 10px; border-radius: 4px; border: 2px solid var(--ink); background: var(--white); }
+.dp-segment--on { background: var(--ink); }
+
+.dp-story { display: flex; flex-direction: column; gap: 8px; }
+.dp-story-text { font-size: 14px; line-height: 1.6; white-space: pre-line; }
+.dp-story-text--clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dp-story .dp-link { align-self: flex-start; padding-left: 0; }
+
+.dp-buy { display: flex; flex-direction: column; gap: 14px; }
+.dp-buy-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.dp-buy-price { display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 160px; }
+.dp-buy-price .dp-price { font-size: 32px; }
+.dp-buy-price .dp-perkg { text-align: left; }
+
+.dp-qty {
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--white);
+  flex-shrink: 0;
+}
+.dp-qty button {
+  width: 44px;
+  height: 44px;
+  background: var(--white);
+  border: none;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.dp-qty button:hover { background: var(--cream); }
+.dp-qty output { width: 36px; text-align: center; font-size: 16px; font-weight: 700; }
+
+/* ---------- Košík ---------- */
+
+.dp-cart-head {
+  padding: 20px 24px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dp-cart-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.dp-muted { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.dp-line {
+  border-top: 2px solid var(--ink);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.dp-thumb {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dp-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dp-thumb .dp-media-fallback { font-size: 11px; padding: 0 4px; letter-spacing: 0; }
+.dp-line-info { display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0; }
+.dp-line-name { font-size: 18px; font-weight: 700; }
+.dp-line-price { width: 84px; text-align: right; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+
+.dp-summary {
+  border-top: 2px solid var(--ink);
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--cream);
+}
+.dp-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dp-summary-total { align-items: baseline; padding-top: 8px; }
+.dp-summary-total > span:first-child { font-size: 16px; font-weight: 700; }
+.dp-total { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+.dp-struck { text-decoration: line-through; color: var(--muted); font-weight: 600; margin-right: 8px; font-size: 16px; }
+
+.dp-checkout {
+  border-top: 2px solid var(--ink);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dp-note { font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
+.dp-note a { color: var(--ink); word-break: break-all; }
+
+.dp-trust {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dp-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.dp-trust-item svg { flex-shrink: 0; }
+
+/* ---------- Úzky hostiteľ ---------- */
+
+@media (max-width: 480px) {
+  .dp { padding: 16px; gap: 16px; }
+  .dp-grid { grid-template-columns: 1fr; }
+  .dp-head { padding: 8px 14px; }
+  .dp-logo { height: 44px; }
+  .dp-detail-top { grid-template-columns: 1fr; }
+  .dp-detail-top .dp-media { min-height: 220px; }
+  .dp-detail-info { padding: 20px; }
+  .dp-section { padding: 16px 20px; }
+  .dp-profile { grid-template-columns: 1fr; gap: 16px; }
+  .dp-line { flex-wrap: wrap; padding: 16px 20px; }
+  .dp-line { row-gap: 12px; }
+  .dp-line-info { flex-basis: calc(100% - 88px); }
+  .dp-line-price { margin-left: auto; width: auto; }
+  .dp-cart-head, .dp-summary, .dp-checkout { padding-left: 20px; padding-right: 20px; }
+  .dp-trust { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-card { transition: none; }
+  .dp-grid .dp-card:hover { transform: none; }
+}

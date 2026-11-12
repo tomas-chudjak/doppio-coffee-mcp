@@ -6,3 +6,5 @@ dist
 .env.development.local
 .env.test.local
 .env.production.local
+# Gilroy je licencované písmo, generuje scripts/build-fonts.py
+apps/shop/fonts.generated.css

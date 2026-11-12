@@ -42,11 +42,7 @@ export class DoppioAPI {
   /**
    * List coffees with optional filters
    */
-  async listCoffees(filters?: {
-    preparation?: string;
-    coffee_type?: string;
-    size?: string;
-  }): Promise<Coffee[]> {
+  async listCoffees(filters?: Record<string, unknown>): Promise<Coffee[]> {
     const result = await this.request<{ coffees: Coffee[] }>("/api/coffees", {
       method: "POST",
       body: JSON.stringify(filters || {}),
